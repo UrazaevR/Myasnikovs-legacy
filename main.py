@@ -1,11 +1,11 @@
 import sys
 from math import ceil, floor
-from random import shuffle
+from random import Random, shuffle
 from time import monotonic
 
 from PyQt6.QtCore import QEasingCurve, QRectF, QSize, Qt, QTimer, QVariantAnimation, pyqtSignal
 from PyQt6.QtGui import (
-    QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QTextBlockFormat,
+    QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPalette, QPen, QPixmap, QTextBlockFormat,
     QTextCharFormat, QTextCursor,
 )
 from PyQt6.QtPdf import QPdfDocument
@@ -21,7 +21,8 @@ from game import Content, Game, Player, ROOT
 TITLE = "Наследие Г. В. Мясникова"
 COLORS = ["#b63f36", "#306eac", "#267451", "#8d4ba1"]
 STYLE = """
-QWidget { background: #f4efe5; color: #26251f; font: 10pt 'Segoe UI'; }
+QWidget { color: #26251f; font: 10pt 'Segoe UI'; }
+QMainWindow, QDialog, QScrollArea { background: #f4efe5; }
 QLabel { background: transparent; }
 QLabel[role="heading"] { font: bold 23pt 'Georgia'; }
 QLabel[role="section"] { font: bold 15pt 'Georgia'; }
@@ -35,9 +36,7 @@ QCheckBox::indicator:checked {
 }
 QLabel[role="timer"] { color: #55534a; font: bold 12pt 'Consolas'; }
 QFrame#sidebar { background: #fcf9f1; border: 1px solid #dfd6c5; border-radius: 12px; }
-QFrame#sidebar QWidget { background: transparent; }
-QFrame#sidebar QLineEdit, QFrame#sidebar QComboBox, QFrame#sidebar QSpinBox,
-QLineEdit, QComboBox, QSpinBox, QListWidget, QTextBrowser {
+QLineEdit, QListWidget, QTextBrowser {
     background: #fffdf8; border: 1px solid #c8c0ae; border-radius: 6px; padding: 6px;
 }
 QFrame#sidebar QPushButton, QPushButton {
@@ -53,6 +52,10 @@ QFrame#sidebar QPushButton[primary="true"]:hover, QPushButton[primary="true"]:ho
     background: #325c49;
 }
 QFrame#sidebar QPushButton:focus, QPushButton:focus { border: 2px solid #ad642d; }
+QFrame#resultHero { background: #244638; border-radius: 12px; }
+QLabel[role="resultHeading"] { color: #fffdf8; font: bold 24pt 'Georgia'; }
+QLabel[role="resultStatus"] { color: #f2d797; font-weight: bold; }
+QFrame[resultRow="true"] { background: #fffdf8; border: 1px solid #ded5c3; border-radius: 7px; }
 QFrame#sidebar QPushButton:disabled, QPushButton:disabled {
     background: #ece8df; color: #766f63; border-color: #d7cfc0;
 }
@@ -73,6 +76,24 @@ def button(text, action, primary=False):
     widget.setProperty("primary", primary)
     widget.clicked.connect(action)
     return widget
+
+
+def style_picker(widget):
+    palette = widget.palette()
+    for role, color in (
+        (QPalette.ColorRole.Base, "#fffdf8"),
+        (QPalette.ColorRole.Button, "#f4efe5"),
+        (QPalette.ColorRole.Window, "#f4efe5"),
+        (QPalette.ColorRole.Text, "#26251f"),
+        (QPalette.ColorRole.WindowText, "#26251f"),
+        (QPalette.ColorRole.ButtonText, "#464336"),
+        (QPalette.ColorRole.Highlight, "#325c49"),
+        (QPalette.ColorRole.HighlightedText, "#ffffff"),
+    ):
+        palette.setColor(role, QColor(color))
+    palette.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor("#9b9384"))
+    widget.setPalette(palette)
+    widget.setMinimumHeight(32)
 
 
 class DieReel(QWidget):
@@ -299,6 +320,112 @@ class CardDialog(QDialog):
             super().reject()
 
 
+class Confetti(QWidget):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        rng = Random()
+        colors = [QColor(color) for color in ("#ebbf58", "#d47742", "#6aa888", "#75a5ca", "#a262a4")]
+        self.pieces = [
+            (rng.random(), rng.uniform(-0.14, 0.14), rng.uniform(0.4, 1.22),
+             rng.uniform(0, 210), rng.uniform(4, 9), rng.choice(colors))
+            for _ in range(52)
+        ]
+        self.animation = QVariantAnimation(self, startValue=0.0, endValue=1.0, duration=2400)
+        self.animation.valueChanged.connect(self.update_frame)
+        self.animation.finished.connect(self.hide)
+        self.progress = 0.0
+
+    def update_frame(self, progress):
+        self.progress = progress
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setOpacity(0.85 * min(1.0, (1.0 - self.progress) * 4))
+        for origin, drift, speed, angle, size, color in self.pieces:
+            x = (origin + drift * self.progress) * self.width()
+            y = (speed * self.progress ** 1.35 - origin * 0.22) * self.height()
+            painter.save()
+            painter.translate(x, y)
+            painter.rotate(angle + self.progress * 300)
+            painter.setBrush(color)
+            painter.drawRoundedRect(QRectF(-size / 2, -size / 3, size, size * 0.66), 1, 1)
+            painter.restore()
+
+
+class ResultsDialog(QDialog):
+    def __init__(self, parent, game):
+        super().__init__(parent)
+        self.confetti = None
+        self.setWindowTitle("Итоги партии")
+        self.setMinimumWidth(475)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(22, 22, 22, 22)
+        layout.setSpacing(11)
+
+        winner = game.players[game.finish_order[0]] if game.finish_order else None
+        hero = QFrame(objectName="resultHero")
+        hero_layout = QVBoxLayout(hero)
+        hero_layout.setContentsMargins(24, 19, 24, 19)
+        hero_layout.setSpacing(7)
+        status = "Победитель партии" if winner else "Итоги партии"
+        headline = winner.name if winner else "Время вышло"
+        for widget in (label(status, "resultStatus"), label(headline, "resultHeading", True)):
+            widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            hero_layout.addWidget(widget)
+        layout.addWidget(hero)
+
+        if winner:
+            note = ("Вы все молодцы! Вместе вы открыли новые страницы истории Пензенского края. "
+                    "Пусть знакомые улицы и памятники теперь рассказывают вам чуть больше.")
+        else:
+            note = ("Вы все молодцы! За эту партию вы успели познакомиться с достопримечательностями "
+                    "родного края. Спасибо, что прошли часть маршрута вместе.")
+        message = label(note, wrap=True)
+        message.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(message)
+        outcome = game.end_reason + "." if winner else "До финиша никто не добрался."
+        summary = label(outcome, "muted", True)
+        summary.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(summary)
+
+        order = game.finish_order + [i for i in range(len(game.players)) if i not in game.finish_order]
+        for place, index in enumerate(order, 1):
+            player = game.players[index]
+            row = QFrame()
+            row.setProperty("resultRow", True)
+            line = QHBoxLayout(row)
+            line.setContentsMargins(12, 7, 12, 7)
+            rank = f"{place}-е место" if index in game.finish_order else "В пути"
+            rank_label = label(rank, "muted")
+            rank_label.setMinimumWidth(70)
+            line.addWidget(rank_label)
+            line.addWidget(label(player.name, wrap=True), 1)
+            line.addWidget(label(f"Карточек {len(player.collected)}", "muted"))
+            layout.addWidget(row)
+
+        close_button = button("Вернуться к полю", self.accept, primary=True)
+        layout.addWidget(close_button)
+        if winner:
+            self.confetti = Confetti(self)
+            self.confetti.raise_()
+            QTimer.singleShot(0, self.start_confetti)
+
+    def start_confetti(self):
+        self.confetti.setGeometry(self.rect())
+        self.confetti.show()
+        self.confetti.animation.start()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self.confetti:
+            self.confetti.setGeometry(self.rect())
+
+
 class Window(QMainWindow):
     def __init__(self, content):
         super().__init__()
@@ -361,6 +488,7 @@ class Window(QMainWindow):
         layout.addSpacing(8)
         form = QFormLayout()
         self.count = QComboBox()
+        style_picker(self.count)
         self.count.addItems(["2", "3", "4"])
         form.addRow("Игроков", self.count)
         self.names = []
@@ -376,6 +504,7 @@ class Window(QMainWindow):
         for name in self.names[2:]:
             form.setRowVisible(name, False)
         self.minutes = QSpinBox()
+        style_picker(self.minutes)
         self.minutes.setRange(0, 180)
         self.minutes.setSpecialValueText("Без ограничения")
         self.minutes.setSuffix(" мин")
@@ -595,21 +724,7 @@ class Window(QMainWindow):
 
     def show_results(self):
         self.clock.stop()
-        game = self.game
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Итоги партии")
-        dialog.resize(450, 305)
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(label("Итоги партии", "section"))
-        layout.addWidget(label(game.end_reason + ".", "muted"))
-        order = game.finish_order + [i for i in range(len(game.players)) if i not in game.finish_order]
-        for index in order:
-            player = game.players[index]
-            place = "Финиш" if index in game.finish_order else "В пути"
-            layout.addWidget(label(f"{player.name}  ·  {place}  ·  Карточек {len(player.collected)}", wrap=True))
-        layout.addStretch()
-        layout.addWidget(button("Вернуться к полю", dialog.accept, primary=True))
-        dialog.exec()
+        ResultsDialog(self, self.game).exec()
 
 
 def main():
@@ -628,8 +743,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
-
-
-
