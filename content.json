@@ -1,0 +1,435 @@
+{
+  "board": "assets/board.pdf",
+  "board_size": [
+    1300,
+    918
+  ],
+  "start": [
+    175,
+    810
+  ],
+  "route": [
+    {
+      "label": "1",
+      "center": [
+        175,
+        737
+      ],
+      "cards": [
+        "place-01"
+      ]
+    },
+    {
+      "label": "2",
+      "center": [
+        175,
+        672
+      ],
+      "cards": [
+        "place-02"
+      ]
+    },
+    {
+      "label": "3",
+      "center": [
+        175,
+        607
+      ],
+      "cards": [
+        "place-03"
+      ]
+    },
+    {
+      "label": "4",
+      "center": [
+        240,
+        607
+      ],
+      "cards": [
+        "place-04"
+      ]
+    },
+    {
+      "label": "5",
+      "center": [
+        305,
+        607
+      ],
+      "cards": [
+        "place-05"
+      ]
+    },
+    {
+      "label": "6",
+      "center": [
+        371,
+        607
+      ],
+      "cards": [
+        "place-06"
+      ]
+    },
+    {
+      "label": "7",
+      "center": [
+        436,
+        607
+      ],
+      "cards": [
+        "place-07"
+      ]
+    },
+    {
+      "label": "После 7",
+      "center": [
+        501,
+        607
+      ],
+      "cards": [
+        "pass-1"
+      ]
+    },
+    {
+      "label": "8",
+      "center": [
+        501,
+        672
+      ],
+      "cards": [
+        "place-08"
+      ]
+    },
+    {
+      "label": "9",
+      "center": [
+        567,
+        672
+      ],
+      "cards": [
+        "place-09"
+      ]
+    },
+    {
+      "label": "10",
+      "center": [
+        632,
+        672
+      ],
+      "cards": [
+        "place-10"
+      ]
+    },
+    {
+      "label": "11",
+      "center": [
+        698,
+        672
+      ],
+      "cards": [
+        "place-11"
+      ]
+    },
+    {
+      "label": "12",
+      "center": [
+        763,
+        672
+      ],
+      "cards": [
+        "place-12"
+      ]
+    },
+    {
+      "label": "13",
+      "center": [
+        828,
+        672
+      ],
+      "cards": [
+        "place-13"
+      ]
+    },
+    {
+      "label": "После 13",
+      "center": [
+        828,
+        607
+      ],
+      "cards": [
+        "extra"
+      ]
+    },
+    {
+      "label": "14",
+      "center": [
+        828,
+        542
+      ],
+      "cards": [
+        "place-14"
+      ]
+    },
+    {
+      "label": "15",
+      "center": [
+        763,
+        542
+      ],
+      "cards": [
+        "place-15"
+      ]
+    },
+    {
+      "label": "16",
+      "center": [
+        763,
+        477
+      ],
+      "cards": [
+        "place-16"
+      ]
+    },
+    {
+      "label": "17",
+      "center": [
+        763,
+        414
+      ],
+      "cards": [
+        "place-17"
+      ]
+    },
+    {
+      "label": "18",
+      "center": [
+        697,
+        414
+      ],
+      "cards": [
+        "place-18"
+      ]
+    },
+    {
+      "label": "После 18",
+      "center": [
+        697,
+        350
+      ],
+      "cards": [
+        "pass-2"
+      ]
+    },
+    {
+      "label": "19",
+      "center": [
+        697,
+        286
+      ],
+      "cards": [
+        "place-19"
+      ]
+    },
+    {
+      "label": "20",
+      "center": [
+        763,
+        286
+      ],
+      "cards": [
+        "place-20"
+      ]
+    },
+    {
+      "label": "21",
+      "center": [
+        828,
+        286
+      ],
+      "cards": [
+        "place-21"
+      ]
+    },
+    {
+      "label": "22",
+      "center": [
+        893,
+        286
+      ],
+      "cards": [
+        "place-22"
+      ]
+    },
+    {
+      "label": "23",
+      "center": [
+        958,
+        286
+      ],
+      "cards": [
+        "place-23"
+      ]
+    },
+    {
+      "label": "24",
+      "center": [
+        1023,
+        286
+      ],
+      "cards": [
+        "place-24"
+      ]
+    },
+    {
+      "label": "25",
+      "center": [
+        1089,
+        286
+      ],
+      "cards": [
+        "place-25"
+      ]
+    }
+  ],
+  "cards": {
+    "place-01": {
+      "title": "Хоккейный стадион «Темп»",
+      "effect": "collect",
+      "image": "assets/place-01.png"
+    },
+    "place-02": {
+      "title": "Памятник «Первопоселенец»",
+      "effect": "collect",
+      "image": "assets/place-02.png"
+    },
+    "place-03": {
+      "title": "Дом-музей А. И. Куприна",
+      "effect": "collect",
+      "image": "assets/place-03.png"
+    },
+    "place-04": {
+      "title": "Велотрек «Сатурн»",
+      "effect": "collect",
+      "image": "assets/place-04.png"
+    },
+    "place-05": {
+      "title": "Оборонительный вал",
+      "effect": "collect",
+      "image": "assets/place-05.png"
+    },
+    "place-06": {
+      "title": "Канатная дорога",
+      "effect": "collect",
+      "image": "assets/place-06.png"
+    },
+    "place-07": {
+      "title": "Монумент воинской и трудовой славы",
+      "effect": "collect",
+      "image": "assets/place-07.png"
+    },
+    "pass-1": {
+      "title": "Переход хода",
+      "effect": "pass",
+      "image": "assets/pass-1.png"
+    },
+    "place-08": {
+      "title": "Кинотеатр «Илюша»",
+      "effect": "collect",
+      "image": "assets/place-08.png"
+    },
+    "place-09": {
+      "title": "Музей одной картины",
+      "effect": "collect",
+      "image": "assets/place-09.png"
+    },
+    "place-10": {
+      "title": "Музей В. О. Ключевского",
+      "effect": "collect",
+      "image": "assets/place-10.png"
+    },
+    "place-11": {
+      "title": "Ресторан «Бочка»",
+      "effect": "collect",
+      "image": "assets/place-11.png"
+    },
+    "place-12": {
+      "title": "Золотой петушок",
+      "effect": "collect",
+      "image": "assets/place-12.png"
+    },
+    "place-13": {
+      "title": "Дворец водного спорта",
+      "effect": "collect",
+      "image": "assets/place-13.png"
+    },
+    "extra": {
+      "title": "Дополнительный ход",
+      "effect": "extra",
+      "image": "assets/extra.png"
+    },
+    "place-14": {
+      "title": "Часы «Кукушка»",
+      "effect": "collect",
+      "image": "assets/place-14.png"
+    },
+    "place-15": {
+      "title": "Тамбовская застава",
+      "effect": "collect",
+      "image": "assets/place-15.png"
+    },
+    "place-16": {
+      "title": "Памятный камень Пугачёва",
+      "effect": "collect",
+      "image": "assets/place-16.png"
+    },
+    "place-17": {
+      "title": "Музей-заповедник «Тарханы»",
+      "effect": "collect",
+      "image": "assets/place-17.png"
+    },
+    "place-18": {
+      "title": "Дом-музей В. Э. Мейерхольда",
+      "effect": "collect",
+      "image": "assets/place-18.png"
+    },
+    "pass-2": {
+      "title": "Переход хода",
+      "effect": "pass",
+      "image": "assets/pass-2.png"
+    },
+    "place-19": {
+      "title": "Сторожевая башня",
+      "effect": "collect",
+      "image": "assets/place-19.png"
+    },
+    "place-20": {
+      "title": "Тропа здоровья",
+      "effect": "collect",
+      "image": "assets/place-20.png"
+    },
+    "place-21": {
+      "title": "Пензенский литературный музей",
+      "effect": "collect",
+      "image": "assets/place-21.png"
+    },
+    "place-22": {
+      "title": "Пензенский музей народного творчества",
+      "effect": "collect",
+      "image": "assets/place-22.png"
+    },
+    "place-23": {
+      "title": "Ресторан «Засека»",
+      "effect": "collect",
+      "image": "assets/place-23.png"
+    },
+    "place-24": {
+      "title": "Памятник «Старик-Хопёр»",
+      "effect": "collect",
+      "image": "assets/place-24.png"
+    },
+    "place-25": {
+      "title": "Памятник Денису Давыдову",
+      "effect": "collect",
+      "image": "assets/place-25.png"
+    }
+  }
+}
